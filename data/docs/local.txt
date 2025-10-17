@@ -1,0 +1,3 @@
+Moodle là hệ thống quản lý học tập mã nguồn mở, hỗ trợ tạo khóa học, quản lý bài tập, và theo dõi tiến độ học sinh.
+Supabase là nền tảng backend-as-a-service với PostgreSQL, authentication và realtime.
+LangChain là thư viện hỗ trợ xây dựng ứng dụng AI có khả năng truy cập dữ liệu bên ngoài.
