@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const content = fs.readFileSync(filePath, "utf8")
 
     // Tách nội dung theo dòng và tìm dòng khớp query
-    const lines = content.split("\n").filter(line => line.trim().length > 0)
+    const lines = content.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
     const matched = lines.find(line =>
       line.toLowerCase().includes(query.toLowerCase())
     )

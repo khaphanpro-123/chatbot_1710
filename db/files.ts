@@ -131,11 +131,14 @@ export const createFile = async (
   formData.append("file_id", createdFile.id)
   formData.append("embeddingsProvider", embeddingsProvider)
 
-  const response = await fetch("/api/retrieval/process", {
+  const response = await fetch("/api/rag/process", {
     method: "POST",
-    body: formData
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query: "Mục tiêu của mình là thi khối D01, nên chọn ngành nào?", // <-- BẮT BUỘC CÓ
+      userId: "123", // tuỳ bạn, có thể bỏ nếu chưa cần
+    }),
   })
-
   if (!response.ok) {
     const jsonText = await response.text()
     const json = JSON.parse(jsonText)
@@ -187,30 +190,33 @@ export const createDocXFile = async (
     file_path: filePath
   })
 
-  const response = await fetch("/api/retrieval/process/docx", {
+  const formData = new FormData()
+  formData.append("file_id", createdFile.id)
+  formData.append("embeddingsProvider", embeddingsProvider)
+
+  const response = await fetch("", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      text: text,
-      fileId: createdFile.id,
-      embeddingsProvider,
-      fileExtension: "docx"
-    })
+    body: formData
   })
 
   if (!response.ok) {
-    const jsonText = await response.text()
-    const json = JSON.parse(jsonText)
+    const text = await response.text()
+
+    let message = text
+    try {
+      const json = JSON.parse(text)
+      message = json.message || text
+    } catch {
+      console.error("Non-JSON response received:", text.slice(0, 200))
+    }
+
     console.error(
-      `Error processing file:${createdFile.id}, status:${response.status}, response:${json.message}`
+      `❌ Error processing file: ${createdFile.id}, status: ${response.status}, message: ${message}`
     )
-    toast.error("Failed to process file. Reason:" + json.message, {
-      duration: 10000
-    })
-    await deleteFile(createdFile.id)
+
+    throw new Error(message)
   }
+
 
   const fetchedFile = await getFileById(createdFile.id)
 

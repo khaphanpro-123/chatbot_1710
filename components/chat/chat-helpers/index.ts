@@ -60,12 +60,11 @@ export const handleRetrieval = async (
 ) => {
   const response = await fetch("/api/retrieval/retrieve", {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      userInput,
-      fileIds: [...newMessageFiles, ...chatFiles].map(file => file.id),
-      embeddingsProvider,
-      sourceCount
-    })
+      query: "gợi ý ngành học cho học sinh khối A", // cần có
+      userId: "abc123", // nếu có
+    }),
   })
 
   if (!response.ok) {
@@ -208,7 +207,7 @@ export const handleHostedChat = async (
 
   let draftMessages = await buildFinalMessages(payload, profile, chatImages)
 
-  let formattedMessages : any[] = []
+  let formattedMessages: any[] = []
   if (provider === "google") {
     formattedMessages = await adaptMessagesForGoogleGemini(payload, draftMessages)
   } else {
@@ -301,16 +300,16 @@ export const processResponse = async (
           contentToAdd = isHosted
             ? chunk
             : // Ollama's streaming endpoint returns new-line separated JSON
-              // objects. A chunk may have more than one of these objects, so we
-              // need to split the chunk by new-lines and handle each one
-              // separately.
-              chunk
-                .trimEnd()
-                .split("\n")
-                .reduce(
-                  (acc, line) => acc + JSON.parse(line).message.content,
-                  ""
-                )
+            // objects. A chunk may have more than one of these objects, so we
+            // need to split the chunk by new-lines and handle each one
+            // separately.
+            chunk
+              .trimEnd()
+              .split("\n")
+              .reduce(
+                (acc, line) => acc + JSON.parse(line).message.content,
+                ""
+              )
           fullText += contentToAdd
         } catch (error) {
           console.error("Error parsing JSON:", error)
@@ -448,9 +447,8 @@ export const handleCreateMessages = async (
     const uploadPromises = newMessageImages
       .filter(obj => obj.file !== null)
       .map(obj => {
-        let filePath = `${profile.user_id}/${currentChat.id}/${
-          createdMessages[0].id
-        }/${uuidv4()}`
+        let filePath = `${profile.user_id}/${currentChat.id}/${createdMessages[0].id
+          }/${uuidv4()}`
 
         return uploadMessageImage(filePath, obj.file as File).catch(error => {
           console.error(`Failed to upload image at ${filePath}:`, error)
